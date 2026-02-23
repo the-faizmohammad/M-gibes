@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anatomy of a Breach - M-Gibes College</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* CORE RESET & BASE STYLES */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            background-color: #050E32; 
+            color: #ffffff; 
+            font-family: 'Inter', sans-serif; 
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* START OVERLAY */
+        #start-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #050E32;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* PROGRESS BAR */
+        .progress-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 1000;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #FFCB03;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px #FFCB03;
+        }
+
+        /* SLIDE CONTAINER STYLING */
+        .presentation-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1280px;
+            height: 100%;
+            max-height: 720px;
+            background: #050E32;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: flex;
+        }
+
+        .slide-container {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 80px 60px 60px 60px; /* Top padding for progress bar */
+            position: absolute;
+            top: 0;
+            left: 0;
+            flex-direction: column;
+            justify-content: center;
+            background: radial-gradient(circle at 10% 20%, rgba(5, 14, 50, 1) 0%, rgba(10, 25, 80, 1) 90%);
+        }
+
+        .slide-container.active { 
+            display: flex !important; 
+        }
+
+        /* BRANDING ELEMENTS */
+        .brand-accent { color: #FFCB03; }
+        .gold-line { width: 80px; height: 4px; background: #FFCB03; margin-bottom: 20px; }
+
+        /* TYPOGRAPHY */
+        h1 { font-family: 'Poppins', sans-serif; font-size: 64px; font-weight: 700; line-height: 1.1; margin-bottom: 20px; color: #FFCB03; }
+        h2.slide-title { font-family: 'Poppins', sans-serif; font-size: 36px; font-weight: 600; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; color: #FFCB03; border-left: 6px solid #FFCB03; padding-left: 20px; }
+        h3 { font-size: 26px; margin-bottom: 15px; color: #ffffff; }
+        p { font-size: 19px; line-height: 1.6; color: rgba(255,255,255,0.9); margin-bottom: 15px; }
+
+        /* LAYOUT COMPONENTS */
+        .content-area { display: flex; flex-direction: column; flex-grow: 1; justify-content: center; }
+        .two-column { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; align-items: start; }
+        .image-wrapper { border: 4px solid #FFCB03; border-radius: 12px; overflow: hidden; height: 350px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); }
+        .image-wrapper img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* TILED CONTENT */
+        .tiled-content { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; }
+        .tile { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,203,3,0.3); padding: 25px; border-radius: 15px; text-align: center; }
+        .tile i { font-size: 40px; color: #FFCB03; margin-bottom: 15px; }
+
+        /* BULLETS */
+        .bullet-list { list-style: none; padding: 0; }
+        .bullet-list li { margin-bottom: 15px; font-size: 19px; display: flex; align-items: flex-start; }
+        .bullet-list li::before { content: "\f058"; font-family: "Font Awesome 6 Free"; font-weight: 900; color: #FFCB03; margin-right: 15px; font-size: 20px; }
+
+        /* CONTROLS */
+        .controls {
+            position: absolute;
+            bottom: 30px;
+            right: 60px;
+            display: flex;
+            gap: 15px;
+            z-index: 100;
+        }
+        .btn {
+            background: #FFCB03;
+            color: #050E32;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.2s;
+        }
+        .btn:hover { transform: scale(1.05); filter: brightness(1.1); }
+        .btn-prev { background: transparent; border: 2px solid #FFCB03; color: #FFCB03; }
+        
+        /* CHARTS */
+        .chart-bar-container { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+        .bar-wrapper { display: flex; align-items: center; gap: 20px; }
+        .bar-label { width: 180px; text-align: right; font-weight: 600; font-size: 16px; }
+        .bar-track { flex-grow: 1; height: 30px; background: rgba(255,255,255,0.1); border-radius: 15px; overflow: hidden; }
+        .bar-fill { height: 100%; background: linear-gradient(90deg, #050E32, #FFCB03); display: flex; align-items: center; justify-content: flex-end; padding-right: 15px; font-weight: 700; color: #050E32; }
+
+    </style>
+</head>
+<body>
+
+<div id="start-overlay">
+    <p style="text-transform: uppercase; letter-spacing: 5px; color: #FFCB03; font-weight: 600; margin-bottom: 20px;">M-Gibes College Learning</p>
+    <h1 style="font-size: 48px;">Anatomy of a Cyber Attack</h1>
+    <p style="color: rgba(255,255,255,0.7); margin-bottom: 20px;">Please ensure your volume is up for the narration.</p>
+    <button class="btn" style="padding: 20px 50px; font-size: 24px; margin-top: 10px;" onclick="startPresentation()">Start Course</button>
+</div>
+
+<div class="presentation-wrapper">
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <!-- Slide 1: Title Slide -->
+    <div class="slide-container active" id="slide1" data-narration="Say warmly and enthusiastically: Hello there! Welcome to 'Anatomy of a Breach'. I'm so glad you're here. In this interactive session for M-Gibes College, we're going to explore how cyber attacks happen in a calm, easy-to-follow way. Our goal is to help you feel confident and prepared to protect our digital campus. Whenever you're ready, just click the next button to start our journey together.">
+        <div style="text-align: center;">
+            <p style="text-transform: uppercase; letter-spacing: 5px; color: #FFCB03; font-weight: 600;">M-Gibes College Professional Education</p>
+            <h1>ANATOMY OF A <br><span style="color: #ffffff;">CYBER ATTACK</span></h1>
+            <div class="gold-line" style="margin: 30px auto;"></div>
+            <p style="max-width: 800px; margin: 0 auto; font-size: 22px;">A self-paced guide to understanding digital threats and staying safe.</p>
+        </div>
+    </div>
+
+    <!-- Slide 2: Objectives -->
+    <div class="slide-container" id="slide2" data-narration="In a soft, encouraging tone: Let's look at what we'll be covering today. We've kept things simple and focused. You'll learn to spot common threats like phishing, understand the steps a hacker takes, and most importantly, you'll discover simple strategies to keep your own data safe. It's all about building your digital confidence, one step at a time.">
+        <h2 class="slide-title">Your Learning Path</h2>
+        <div class="content-area">
+            <ul class="bullet-list">
+                <li><strong>Understanding the Basics:</strong> Defining Phishing and Social Engineering.</li>
+                <li><strong>The Attack Steps:</strong> A simple breakdown of the hacker's process.</li>
+                <li><strong>Your Personal Shield:</strong> Easy habits for a safer digital life.</li>
+                <li><strong>Finding Help:</strong> Knowing exactly who to contact if you're worried.</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Slide 3: The Hook -->
+    <div class="slide-container" id="slide3" data-narration="In a calm, thoughtful voice: You know, cyber security can sometimes feel a bit overwhelming, but it doesn't have to be. Think of our campus network like a shared community. While there are invisible threats out there, most of them can be stopped by just staying a little bit curious and alert. We're all in this together to keep M-Gibes a safe place to learn.">
+        <h2 class="slide-title">The Digital Frontier</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <div>
+                    <h3 style="color: #FFCB03;">Why This Matters to You</h3>
+                    <p>Cyber attacks aren't just about big companies; they can affect anyone's email or personal research. By learning these basics, you're not just helping the college—you're protecting your own digital identity too.</p>
+                    <p>It’s about making sure our community stays focused on what matters most: education and growth.</p>
+                </div>
+                <div class="image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&q=80&w=800" alt="Cyber Security">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 4: Reconnaissance -->
+    <div class="slide-container" id="slide4" data-narration="Gently and clearly: Let's talk about the first phase: Reconnaissance. Think of this as the research phase. Attackers often browse public profiles or social media just to find a starting point. It's a great reminder for us to be a little mindful of what we share publicly and to keep our privacy settings up to date. Small steps make a big difference!">
+        <h2 class="slide-title">Step 1: The Research</h2>
+        <div class="content-area">
+            <div class="tiled-content">
+                <div class="tile">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <h3>Digital Footprints</h3>
+                    <p>Hackers look at what we post publicly to find clues.</p>
+                </div>
+                <div class="tile">
+                    <i class="fa-solid fa-users-viewfinder"></i>
+                    <h3>Finding a Way In</h3>
+                    <p>They look for names, emails, or old software to target.</p>
+                </div>
+                <div class="tile">
+                    <i class="fa-solid fa-network-wired"></i>
+                    <h3>The Checkup</h3>
+                    <p>Searching for unlocked 'digital doors' in the network.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 5: Phishing -->
+    <div class="slide-container" id="slide5" data-narration="In a friendly, cautionary tone: Now, this is the most important part to remember. Most attacks start with a simple, tricky email. It might look like it's from a colleague or a tech support team. These emails often try to make you feel rushed or worried. If an email feels 'off' or asks for your password, just take a deep breath and pause. You're doing the right thing by being cautious.">
+        <div class="two-column" style="height: 100%;">
+            <div style="display: flex; flex-direction: column; justify-content: center;">
+                <h2 class="slide-title" style="margin-left: 0;">Step 2: The Tricky Email</h2>
+                <h3 style="color: #FFCB03;">Spotting the Phish</h3>
+                <p>Phishing is simply a trick to get you to click. These emails often have typos, look slightly strange, or ask for "urgent action."</p>
+                <p><strong>Remember:</strong> M-Gibes IT will never ask for your password in an email. When in doubt, just reach out to us!</p>
+            </div>
+            <div class="image-wrapper">
+                <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&q=80&w=800" alt="Phishing">
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 6: Summary & Protection -->
+    <div class="slide-container" id="slide6" data-narration="In a bright, encouraging voice: We've covered a lot, and you're doing great! Here is your personal shield. Using Multi-Factor Authentication—you know, that extra code on your phone—is like having a second lock on your door. It's the single best way to stay safe. Also, keeping your software updated helps close those 'digital windows'. You've got this!">
+        <h2 class="slide-title">Your Personal Shield</h2>
+        <div class="content-area">
+            <div class="two-column">
+                <ul class="bullet-list">
+                    <li><strong>Use MFA:</strong> That extra code makes you 99% safer.</li>
+                    <li><strong>Updates Matter:</strong> Click 'Install' on those system updates.</li>
+                    <li><strong>Trust Your Gut:</strong> If a link looks weird, don't click it.</li>
+                </ul>
+                <div class="image-wrapper">
+                    <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&q=80&w=800" alt="Safe Browsing">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Slide 7: Closing -->
+    <div class="slide-container" id="slide7" data-narration="With a warm, friendly smile in her voice: Thank you so much for taking the time to learn with me today. You're now better prepared to navigate the digital world safely. If you ever feel unsure, our friendly IT team is always here to help. Stay curious, stay safe, and have a wonderful rest of your day!">
+        <div style="text-align: center;">
+            <i class="fa-solid fa-heart" style="font-size: 80px; color: #FFCB03; margin-bottom: 30px;"></i>
+            <h1>THANK YOU!</h1>
+            <p style="font-size: 24px;">You are now part of our digital defense team.</p>
+            <div style="margin-top: 40px; padding: 20px; border: 1px solid rgba(255,203,3,0.3); display: inline-block; border-radius: 15px;">
+                <p><strong>M-Gibes IT Support:</strong> helpdesk@mgibes.edu</p>
+                <p><em>We're here for you, 24/7.</em></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION CONTROLS -->
+    <div class="controls">
+        <button class="btn btn-prev" id="btn-prev" onclick="prevSlide()">Back</button>
+        <button class="btn" id="btn-next" onclick="nextSlide()">Next</button>
+    </div>
+</div>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide-container');
+    const progressBar = document.getElementById('progress-bar');
+    const synth = window.speechSynthesis;
+
+    function updateProgress() {
+        const percent = ((currentSlide + 1) / slides.length) * 100;
+        progressBar.style.width = percent + '%';
+    }
+
+    function playNarration() {
+        synth.cancel(); 
+        
+        const text = slides[currentSlide].getAttribute('data-narration');
+        if (text) {
+            const utterance = new SpeechSynthesisUtterance(text);
+            
+            // Attempt to find a female, pleasant voice if available
+            const voices = synth.getVoices();
+            const preferredVoice = voices.find(v => 
+                (v.name.includes('Female') || v.name.includes('Google US English')) && v.lang.includes('en')
+            );
+            
+            if (preferredVoice) utterance.voice = preferredVoice;
+            
+            utterance.rate = 0.9; // Calm and easy to understand
+            utterance.pitch = 1.1; // Friendly and enthusiastic
+            
+            synth.speak(utterance);
+        }
+    }
+
+    function showSlide(n) {
+        slides.forEach(s => {
+            s.classList.remove('active');
+            s.style.display = 'none';
+        });
+        
+        currentSlide = (n + slides.length) % slides.length;
+        
+        const target = slides[currentSlide];
+        target.classList.add('active');
+        target.style.display = 'flex';
+        
+        updateProgress();
+        playNarration();
+    }
+
+    function nextSlide() {
+        showSlide(currentSlide + 1);
+    }
+
+    function prevSlide() {
+        showSlide(currentSlide - 1);
+    }
+
+    function startPresentation() {
+        document.getElementById('start-overlay').style.display = 'none';
+        showSlide(0);
+    }
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') nextSlide();
+        if (e.key === 'ArrowLeft') prevSlide();
+    });
+
+    // Ensure voices are loaded for better voice selection
+    window.speechSynthesis.onvoiceschanged = () => {
+        console.log("Voices loaded");
+    };
+</script>
+
+</body>
+</html>
